@@ -31,7 +31,7 @@ const icon = computed(() => (player.state.value === "playing" ? "❚❚" : "▶"
 
 function onPlay() {
   if (player.state.value === "error") player.retry();
-  else player.toggle();
+  else player.toggle(STATIONS[0]);
 }
 </script>
 

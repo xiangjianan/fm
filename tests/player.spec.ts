@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { STATIONS } from "../src/data/stations";
 
 /** 浏览器 Audio 的最小替身（node 环境） */
 class FakeAudio {
@@ -40,6 +41,17 @@ beforeEach(() => {
 });
 
 describe("player 状态机", () => {
+  it("未选台时点击播放，使用电台库首台", () => {
+    const p = usePlayer();
+    expect(p.current.value).toBeNull();
+    expect(fake.play).not.toHaveBeenCalled();
+    p.toggle(STATIONS[0]);
+    expect(p.current.value).toEqual(STATIONS[0]);
+    expect(p.state.value).toBe("loading");
+    expect(fake.src).toBe(STATIONS[0].url);
+    expect(fake.play).toHaveBeenCalledTimes(1);
+  });
+
   it("play() → loading → playing（playing 事件）", () => {
     const p = usePlayer();
     p.play(st());
@@ -49,13 +61,19 @@ describe("player 状态机", () => {
     expect(p.state.value).toBe("playing");
   });
 
-  it("playing 状态下 toggle → 暂停", () => {
+  it("已选台时点击暂停和恢复，始终保留原台", () => {
     const p = usePlayer();
-    p.play(st());
+    const selected = st();
+    p.play(selected);
     fake.emit("playing");
-    p.toggle();
+    p.toggle(STATIONS[0]);
     expect(fake.pause).toHaveBeenCalled();
     expect(p.state.value).toBe("paused");
+    expect(p.current.value).toEqual(selected);
+    p.toggle(STATIONS[0]);
+    expect(p.current.value).toEqual(selected);
+    expect(fake.src).toBe(selected.url);
+    expect(fake.play).toHaveBeenCalledTimes(2);
   });
 
   it("瞬时 waiting 只显示 loading，不重启", () => {

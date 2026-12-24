@@ -83,7 +83,8 @@ export function usePlayer() {
     usingBackup = false;
     start();
   }
-  const toggle = () => {
+  const toggle = (defaultStation?: Station) => {
+    if (!current.value && defaultStation) return play(defaultStation);
     if (state.value === "playing") { audio.pause(); set("paused"); }
     else start();
   };
